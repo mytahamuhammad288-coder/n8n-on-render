@@ -1,0 +1,53 @@
+services:
+  - type: web
+    name: n8n
+    runtime: image
+    env: docker
+    region: oregon
+    plan: free
+    image:
+      url: n8nio/n8n:latest
+    envVars:
+      - key: DB_TYPE
+        value: postgresdb
+      - key: DB_POSTGRESDB_HOST
+        fromDatabase:
+          name: n8n-db
+          property: host
+      - key: DB_POSTGRESDB_PORT
+        fromDatabase:
+          name: n8n-db
+          property: port
+      - key: DB_POSTGRESDB_USER
+        fromDatabase:
+          name: n8n-db
+          property: user
+      - key: DB_POSTGRESDB_PASSWORD
+        fromDatabase:
+          name: n8n-db
+          property: password
+      - key: DB_POSTGRESDB_DATABASE
+        value: n8n
+      - key: N8N_HOST
+        value: 0.0.0.0
+      - key: N8N_PORT
+        value: 5678
+      - key: WEBHOOK_TUNNEL_URL
+        value: https://your-n8n-url.onrender.com
+      - key: GENERIC_TIMEZONE
+        value: UTC
+      # 🔒 Enable basic auth for security
+      - key: N8N_BASIC_AUTH_ACTIVE
+        value: true
+      - key: N8N_BASIC_AUTH_USER
+        generateValue: true
+      - key: N8N_BASIC_AUTH_PASSWORD
+        generateValue: true
+    healthCheckPath: /healthz
+
+databases:
+  - name: n8n-db
+    databaseName: n8n
+    user: n8n_user
+    region: oregon
+    plan: free
